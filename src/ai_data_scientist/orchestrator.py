@@ -8,6 +8,7 @@ from .profiling import profile_dataset
 from .recommendations import data_quality_recommendations, modeling_recommendations
 from .schema import AnalysisResult
 from .targeting import infer_target, infer_task_type
+from .validation import validate_dataset
 
 
 def run_analysis(
@@ -15,6 +16,7 @@ def run_analysis(
     business_question: str,
     target_override: str | None = None,
 ) -> tuple[pd.DataFrame, AnalysisResult]:
+    validate_dataset(df)
     cleaned = clean_dataset(df)
     profile = profile_dataset(cleaned)
     target = target_override or infer_target(cleaned, business_question)

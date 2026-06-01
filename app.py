@@ -8,6 +8,7 @@ from src.ai_data_scientist.ai_narrative import build_ai_prompt, deterministic_ai
 from src.ai_data_scientist.orchestrator import run_analysis
 from src.ai_data_scientist.profiling import profile_frame
 from src.ai_data_scientist.reporting import build_markdown_report
+from src.ai_data_scientist.validation import DatasetValidationError
 
 
 st.set_page_config(
@@ -36,8 +37,12 @@ target_choice = st.selectbox("Target column", target_options)
 target_override = None if target_choice == "Auto infer" else target_choice
 
 with st.spinner("Running autonomous analysis..."):
-    cleaned_df, result = run_analysis(df, business_question, target_override)
-    report = build_markdown_report(result, business_question)
+    try:
+        cleaned_df, result = run_analysis(df, business_question, target_override)
+        report = build_markdown_report(result, business_question)
+    except DatasetValidationError as exc:
+        st.error(str(exc))
+        st.stop()
 
 overview_cols = st.columns(4)
 overview_cols[0].metric("Rows", f"{result.profile.rows:,}")
