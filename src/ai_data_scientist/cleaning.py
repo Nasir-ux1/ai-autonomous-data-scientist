@@ -14,13 +14,16 @@ def normalize_columns(df: pd.DataFrame) -> pd.DataFrame:
 
 def coerce_dates(df: pd.DataFrame) -> pd.DataFrame:
     cleaned = df.copy()
-    for column in cleaned.select_dtypes(include=["object"]).columns:
+    for column in cleaned.select_dtypes(include=["object", "string"]).columns:
         sample = cleaned[column].dropna().astype(str).head(25)
         if sample.empty:
             continue
-        parsed = pd.to_datetime(sample, errors="coerce")
+        date_like = sample.str.match(r"^\d{4}[-/]\d{1,2}[-/]\d{1,2}").mean()
+        if date_like < 0.8:
+            continue
+        parsed = pd.to_datetime(sample, errors="coerce", format="mixed")
         if parsed.notna().mean() >= 0.8:
-            cleaned[column] = pd.to_datetime(cleaned[column], errors="coerce")
+            cleaned[column] = pd.to_datetime(cleaned[column], errors="coerce", format="mixed")
     return cleaned
 
 
