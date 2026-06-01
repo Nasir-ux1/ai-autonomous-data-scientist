@@ -4,6 +4,7 @@ import pandas as pd
 import streamlit as st
 
 from src.ai_data_scientist.charts import chart_candidates
+from src.ai_data_scientist.ai_narrative import build_ai_prompt, deterministic_ai_summary
 from src.ai_data_scientist.orchestrator import run_analysis
 from src.ai_data_scientist.profiling import profile_frame
 from src.ai_data_scientist.reporting import build_markdown_report
@@ -76,7 +77,11 @@ with tab_charts:
         st.plotly_chart(figure, use_container_width=True)
 
 with tab_report:
+    st.markdown("### AI Summary")
+    st.write(deterministic_ai_summary(result, business_question))
     st.markdown(report)
+    with st.expander("LLM prompt for connected AI provider"):
+        st.code(build_ai_prompt(result, business_question), language="markdown")
     st.download_button(
         "Download report",
         report,
